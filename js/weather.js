@@ -1,105 +1,92 @@
-// Open-Meteo live weather & solar irradiance forecast engine + clear-sky offline fallback
+// Open-Meteo live weather & hourly solar irradiance forecast (all 7 days) + offline fallback
 
-const WEATHER_CACHE_KEY = 'solar_tou_weather_cache_v1';
+const WEATHER_CACHE_KEY = 'solar_tou_weather_cache_v2';
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 const WMO_CODES = {
-  0: { icon: '☀️', en: 'Clear sky', th: 'ท้องฟ้าแจ่มใส' },
-  1: { icon: '🌤️', en: 'Mainly clear', th: 'แดดดี มีเมฆเล็กน้อย' },
-  2: { icon: '⛅', en: 'Partly cloudy', th: 'มีเมฆบางส่วน' },
-  3: { icon: '☁️', en: 'Overcast', th: 'เมฆมาก' },
-  45: { icon: '🌫️', en: 'Foggy', th: 'มีหมอก' },
-  48: { icon: '🌫️', en: 'Rime fog', th: 'หมอกหนา' },
-  51: { icon: '🌦️', en: 'Light drizzle', th: 'ฝนปรอยเล็กน้อย' },
-  53: { icon: '🌦️', en: 'Drizzle', th: 'ฝนปรอย' },
-  55: { icon: '🌧️', en: 'Heavy drizzle', th: 'ฝนปรอยหนัก' },
-  61: { icon: '🌦️', en: 'Light rain', th: 'ฝนตกเล็กน้อย' },
-  63: { icon: '🌧️', en: 'Moderate rain', th: 'ฝนตกปานกลาง' },
-  65: { icon: '🌧️', en: 'Heavy rain', th: 'ฝนตกหนัก' },
-  80: { icon: '🌦️', en: 'Rain showers', th: 'ฝนฟ้าคะนองเป็นแห่งๆ' },
-  81: { icon: '🌧️', en: 'Heavy showers', th: 'ฝนตกหนักเป็นช่วงๆ' },
-  82: { icon: '⛈️', en: 'Violent showers', th: 'ฝนตกหนักมาก' },
-  95: { icon: '⛈️', en: 'Thunderstorm', th: 'พายุฝนฟ้าคะนอง' },
-  96: { icon: '⛈️', en: 'Thunderstorm + hail', th: 'พายุฝนฟ้าคะนอง' },
-  99: { icon: '⛈️', en: 'Severe thunderstorm', th: 'พายุฝนฟ้าคะนองรุนแรง' }
+  0: { icon: '☀️', label: 'Clear sky' },
+  1: { icon: '🌤️', label: 'Mainly clear' },
+  2: { icon: '⛅', label: 'Partly cloudy' },
+  3: { icon: '☁️', label: 'Overcast' },
+  45: { icon: '🌫️', label: 'Foggy' },
+  48: { icon: '🌫️', label: 'Foggy' },
+  51: { icon: '🌦️', label: 'Light drizzle' },
+  53: { icon: '🌦️', label: 'Drizzle' },
+  55: { icon: '🌧️', label: 'Heavy drizzle' },
+  61: { icon: '🌦️', label: 'Light rain' },
+  63: { icon: '🌧️', label: 'Moderate rain' },
+  65: { icon: '🌧️', label: 'Heavy rain' },
+  80: { icon: '🌦️', label: 'Rain showers' },
+  81: { icon: '🌧️', label: 'Heavy showers' },
+  82: { icon: '⛈️', label: 'Heavy rain' },
+  95: { icon: '⛈️', label: 'Thunderstorm' },
+  96: { icon: '⛈️', label: 'Thunderstorm' },
+  99: { icon: '⛈️', label: 'Severe storm' }
 };
 
-export function describeWeatherCode(code, lang = 'en') {
-  const entry = WMO_CODES[code] || { icon: '🌤️', en: 'Partly cloudy', th: 'มีเมฆบางส่วน' };
-  return { icon: entry.icon, label: entry[lang] || entry.en };
+export function describeWeatherCode(code) {
+  return WMO_CODES[code] || { icon: '⛅', label: 'Partly cloudy' };
 }
 
-/**
- * Convert solar irradiance (W/m²) and ambient temp (°C) to AC power output (kW)
- * calibrated for Aiko 9.24 kWp DC + 6x ATMOCE MI-1250 (7.50 kW AC clipping).
- */
 export function irradianceToKw(wm2, tempC, settings) {
   if (!wm2 || wm2 <= 5) return 0;
   const kwp = Number(settings.panelKwp) || 9.24;
   const acCap = Number(settings.inverterKw) || 7.5;
   const pr = Number(settings.performanceRatio) || 0.84;
 
-  // Estimate cell temp (NOCT approx +25°C at 1000 W/m²); Aiko ABC has low temp coeff (~ -0.26%/°C)
   const cellTemp = (tempC ?? 32) + (wm2 / 1000) * 24;
   const tempFactor = Math.max(0.75, 1 - 0.0026 * Math.max(0, cellTemp - 25));
-
   const dcKw = kwp * (wm2 / 1000) * pr * tempFactor;
   return Math.min(acCap, Math.max(0, Number(dcKw.toFixed(2))));
 }
 
-/**
- * Generate a realistic clear-sky Bangkok fallback forecast when offline
- */
 export function buildOfflineForecast(settings) {
   const now = new Date();
-  const todayHourly = [];
-  let todayKwh = 0;
-
-  for (let h = 0; h < 24; h++) {
-    let wm2 = 0;
-    if (h >= 6 && h <= 18) {
-      const x = ((h - 6) / 12) * Math.PI;
-      wm2 = Math.round(Math.sin(x) ** 1.25 * 860);
-    }
-    const temp = Math.round(26 + Math.sin(((h - 8) / 24) * 2 * Math.PI) * 5 + 3);
-    const kw = irradianceToKw(wm2, temp, settings);
-    todayKwh += kw;
-    todayHourly.push({
-      hour: h,
-      wm2,
-      kw,
-      temp,
-      cloud: 18,
-      rainProb: 10,
-      code: wm2 > 0 ? 1 : 0
-    });
-  }
-
+  const factors = [0.95, 0.88, 0.62, 0.92, 0.45, 0.85, 0.94];
   const daily = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    const factor = [1, 0.94, 0.86, 0.97, 0.80, 0.92, 0.95][i];
+
+  for (let dIdx = 0; dIdx < 7; dIdx++) {
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dIdx);
+    const dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const factor = factors[dIdx];
+    const hourly = [];
+    let kwh = 0;
+
+    for (let h = 0; h < 24; h++) {
+      let wm2 = 0;
+      if (h >= 6 && h <= 18) {
+        const x = ((h - 6) / 12) * Math.PI;
+        wm2 = Math.round(Math.sin(x) ** 1.25 * 860 * factor);
+      }
+      const temp = Math.round(26 + Math.sin(((h - 8) / 24) * 2 * Math.PI) * 5 + 3);
+      const kw = irradianceToKw(wm2, temp, settings);
+      kwh += kw;
+      hourly.push({
+        hour: h,
+        wm2,
+        kw,
+        temp,
+        cloud: Math.round((1 - factor) * 95),
+        rainProb: factor < 0.55 ? 70 : factor < 0.75 ? 35 : 10,
+        code: factor < 0.55 ? 63 : factor < 0.75 ? 2 : 1
+      });
+    }
+
     daily.push({
-      dateStr: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
-      kwh: Number((todayKwh * factor).toFixed(1)),
+      dateStr,
+      kwh: Number(kwh.toFixed(1)),
       tempMax: 34,
       tempMin: 26,
-      rainProb: factor < 0.85 ? 45 : 15,
-      code: factor < 0.85 ? 2 : 1,
+      rainProb: factor < 0.55 ? 70 : factor < 0.75 ? 35 : 10,
+      cloudAvg: Math.round((1 - factor) * 95),
+      code: factor < 0.55 ? 63 : factor < 0.75 ? 2 : 1,
       sunrise: '06:36',
-      sunset: '18:04'
+      sunset: '18:04',
+      hourly
     });
   }
 
-  return {
-    source: 'offline',
-    fetchedAt: Date.now(),
-    todayHourly,
-    todayKwh: Number(todayKwh.toFixed(1)),
-    sunrise: '06:36',
-    sunset: '18:04',
-    daily
-  };
+  return { source: 'offline', fetchedAt: Date.now(), daily };
 }
 
 export async function fetchSolarWeather(settings, forceRefresh = false) {
@@ -119,9 +106,7 @@ export async function fetchSolarWeather(settings, forceRefresh = false) {
           return processApiData(cached.raw, settings, cached.fetchedAt);
         }
       }
-    } catch (_) {
-      // Ignore corrupt cache
-    }
+    } catch (_) {}
   }
 
   const url =
@@ -139,17 +124,12 @@ export async function fetchSolarWeather(settings, forceRefresh = false) {
     const data = await res.json();
 
     try {
-      localStorage.setItem(
-        WEATHER_CACHE_KEY,
-        JSON.stringify({ lat, lon, fetchedAt: Date.now(), raw: data })
-      );
-    } catch (_) {
-      // Ignore storage quota issues
-    }
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ lat, lon, fetchedAt: Date.now(), raw: data }));
+    } catch (_) {}
 
     return processApiData(data, settings, Date.now());
   } catch (err) {
-    console.warn('Weather fetch failed, using offline clear-sky model:', err);
+    console.warn('Weather fetch failed, using offline model:', err);
     return buildOfflineForecast(settings);
   }
 }
@@ -162,55 +142,48 @@ function processApiData(data, settings, fetchedAt) {
   const rain = data.hourly?.precipitation_probability || [];
   const codes = data.hourly?.weather_code || [];
 
-  const todayHourly = [];
-  let todayKwh = 0;
-
-  // Group hourly kWh per day for 7-day summary
-  const kwhByDay = {};
-
+  const hourlyByDay = {};
   for (let i = 0; i < hourlyTimes.length; i++) {
-    const timeStr = hourlyTimes[i]; // YYYY-MM-DDTHH:00
+    const timeStr = hourlyTimes[i];
     const datePart = timeStr.slice(0, 10);
     const hour = Number(timeStr.slice(11, 13));
     const wm2 = rad[i] ?? 0;
     const temp = temps[i] ?? 32;
     const kw = irradianceToKw(wm2, temp, settings);
 
-    kwhByDay[datePart] = (kwhByDay[datePart] || 0) + kw;
-
-    if (i < 24) {
-      todayKwh += kw;
-      todayHourly.push({
-        hour,
-        wm2: Math.round(wm2),
-        kw,
-        temp: Math.round(temp),
-        cloud: Math.round(clouds[i] ?? 0),
-        rainProb: Math.round(rain[i] ?? 0),
-        code: codes[i] ?? 1
-      });
-    }
+    if (!hourlyByDay[datePart]) hourlyByDay[datePart] = [];
+    hourlyByDay[datePart].push({
+      hour,
+      wm2: Math.round(wm2),
+      kw,
+      temp: Math.round(temp),
+      cloud: Math.round(clouds[i] ?? 0),
+      rainProb: Math.round(rain[i] ?? 0),
+      code: codes[i] ?? 1
+    });
   }
 
   const dailyTimes = data.daily?.time || [];
-  const daily = dailyTimes.map((dateStr, idx) => ({
-    dateStr,
-    kwh: Number((kwhByDay[dateStr] || 0).toFixed(1)),
-    tempMax: Math.round(data.daily.temperature_2m_max?.[idx] ?? 34),
-    tempMin: Math.round(data.daily.temperature_2m_min?.[idx] ?? 26),
-    rainProb: Math.round(data.daily.precipitation_probability_max?.[idx] ?? 0),
-    code: data.daily.weather_code?.[idx] ?? 1,
-    sunrise: (data.daily.sunrise?.[idx] || '').slice(11, 16) || '06:30',
-    sunset: (data.daily.sunset?.[idx] || '').slice(11, 16) || '18:10'
-  }));
+  const daily = dailyTimes.map((dateStr, idx) => {
+    const hourly = hourlyByDay[dateStr] || [];
+    const kwh = hourly.reduce((s, h) => s + h.kw, 0);
+    const daytime = hourly.filter(h => h.hour >= 9 && h.hour <= 16);
+    const cloudAvg = daytime.length
+      ? Math.round(daytime.reduce((s, h) => s + h.cloud, 0) / daytime.length)
+      : 0;
+    return {
+      dateStr,
+      kwh: Number(kwh.toFixed(1)),
+      tempMax: Math.round(data.daily.temperature_2m_max?.[idx] ?? 34),
+      tempMin: Math.round(data.daily.temperature_2m_min?.[idx] ?? 26),
+      rainProb: Math.round(data.daily.precipitation_probability_max?.[idx] ?? 0),
+      cloudAvg,
+      code: data.daily.weather_code?.[idx] ?? 1,
+      sunrise: (data.daily.sunrise?.[idx] || '').slice(11, 16) || '06:30',
+      sunset: (data.daily.sunset?.[idx] || '').slice(11, 16) || '18:10',
+      hourly
+    };
+  });
 
-  return {
-    source: 'live',
-    fetchedAt,
-    todayHourly,
-    todayKwh: Number(todayKwh.toFixed(1)),
-    sunrise: daily[0]?.sunrise || '06:30',
-    sunset: daily[0]?.sunset || '18:10',
-    daily
-  };
+  return { source: 'live', fetchedAt, daily };
 }

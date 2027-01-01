@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solar-tou-v1';
+const CACHE_NAME = 'solar-tou-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -27,16 +27,18 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Network-first with cache fallback so GitHub Pages updates appear immediately when online
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  // Network-first for weather API
-  if (url.hostname.includes('open-meteo.com')) {
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-    return;
-  }
-  // Cache-first for app shell
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });

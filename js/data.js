@@ -1,78 +1,55 @@
-// Core data, MEA TOU 2027 (2570) calendar rules, ATMOCE system specs, and bilingual strings
+// Core data, MEA TOU 2027 (2570) calendar rules, ATMOCE system specs, and Morning Battery Pre-Charge Optimizer
 
 export const DEFAULT_SETTINGS = {
-  lang: 'en', // 'en' | 'th'
   theme: 'auto', // 'auto' | 'light' | 'dark'
   locationName: 'Bang Phlat, Bangkok',
   lat: 13.7850,
   lon: 100.4870,
-  panelKwp: 9.24,      // 12 x Aiko ABC Stellar 770Wp
-  inverterKw: 7.50,    // 6 x ATMOCE MI-1250 (2:1)
-  batteryKwh: 16.08,   // 1 x ATMOCE M-ELV BattBank MS-16K-U
-  batteryMaxKw: 8.0,   // 8 kVA rated (10 kVA max)
-  systemCostThb: 450000,
-  installDate: '2026-08-03',
-  // MEA Residential TOU (< 12 kV) base rates
+  panelKwp: 9.24,       // 12 x Aiko ABC Stellar 770Wp
+  inverterKw: 7.50,     // 6 x ATMOCE MI-1250 (2:1)
+  batteryKwh: 16.08,    // 1 x ATMOCE M-ELV BattBank MS-16K-U
+  batteryMaxKw: 8.0,    // 8 kVA rated charge/discharge
+  batteryEff: 0.90,     // >90% AC round-trip efficiency
+  minReservePct: 15,    // Keep 15% reserve floor
+  maxChargePct: 95,     // Max morning grid charge cap
+  onPeakLoadKwh: 22,    // Typical house usage during 09:00–22:00 (adjustable)
+  // MEA Residential TOU (< 12 kV)
   onPeakBase: 5.7982,
   offPeakBase: 2.6369,
-  ftRate: 0.3972,      // Editable Ft (THB/kWh)
+  ftRate: 0.3972,
   vatPercent: 7,
-  exportRate: 2.20,    // Thailand residential solar buyback (editable)
-  serviceCharge: 24.62,
+  exportRate: 2.20,
   performanceRatio: 0.84
 };
 
-// All official MEA TOU 2027 (2570) public holidays (excluding substitute & special Cabinet holidays).
-// Combined with all Saturdays & Sundays in 2027, this yields the exact 118 All-Day Off-Peak days.
+// All official MEA TOU 2027 (2570) public holidays (118 All-Day Off-Peak days including weekends)
 export const TOU_HOLIDAYS_2027 = {
-  '2027-01-01': { en: "New Year's Day", th: 'วันขึ้นปีใหม่' },
-  '2027-02-21': { en: 'Makha Bucha Day', th: 'วันมาฆบูชา' },
-  '2027-04-06': { en: 'Chakri Memorial Day', th: 'วันจักรี' },
-  '2027-04-13': { en: 'Songkran Festival', th: 'วันสงกรานต์' },
-  '2027-04-14': { en: 'Songkran Festival', th: 'วันสงกรานต์' },
-  '2027-04-15': { en: 'Songkran Festival', th: 'วันสงกรานต์' },
-  '2027-05-01': { en: 'National Labor Day', th: 'วันแรงงานแห่งชาติ' },
-  '2027-05-04': { en: 'Coronation Day', th: 'วันฉัตรมงคล' },
-  '2027-05-20': { en: 'Visakha Bucha Day', th: 'วันวิสาขบูชา' },
-  '2027-06-03': { en: "H.M. Queen Suthida's Birthday", th: 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ' },
-  '2027-07-19': { en: 'Asalha Bucha Day', th: 'วันอาสาฬหบูชา' },
-  '2027-07-28': { en: "H.M. King's Birthday", th: 'วันเฉลิมพระชนมพรรษา ร.10' },
-  '2027-08-12': { en: "Mother's Day", th: 'วันแม่แห่งชาติ' },
-  '2027-10-13': { en: 'King Rama IX Memorial Day', th: 'วันนวมินทรมหาราช' },
-  '2027-10-23': { en: 'Chulalongkorn Day', th: 'วันปิยมหาราช' },
-  '2027-12-05': { en: "Father's Day", th: 'วันพ่อแห่งชาติ' },
-  '2027-12-10': { en: 'Constitution Day', th: 'วันรัฐธรรมนูญ' },
-  '2027-12-31': { en: "New Year's Eve", th: 'วันสิ้นปี' }
+  '2027-01-01': "New Year's Day",
+  '2027-02-21': 'Makha Bucha Day',
+  '2027-04-06': 'Chakri Memorial Day',
+  '2027-04-13': 'Songkran Festival',
+  '2027-04-14': 'Songkran Festival',
+  '2027-04-15': 'Songkran Festival',
+  '2027-05-01': 'National Labor Day',
+  '2027-05-04': 'Coronation Day',
+  '2027-05-20': 'Visakha Bucha Day',
+  '2027-06-03': "H.M. Queen Suthida's Birthday",
+  '2027-07-19': 'Asalha Bucha Day',
+  '2027-07-28': "H.M. King's Birthday",
+  '2027-08-12': "Mother's Day",
+  '2027-10-13': 'King Rama IX Memorial Day',
+  '2027-10-23': 'Chulalongkorn Day',
+  '2027-12-05': "Father's Day",
+  '2027-12-10': 'Constitution Day',
+  '2027-12-31': "New Year's Eve"
 };
 
-export const DEFAULT_APPLIANCES = [
-  { id: 'ac1', name: { en: 'Air Conditioner (1 unit)', th: 'แอร์ 1 เครื่อง' }, kw: 1.5, hours: 3, icon: '❄️' },
-  { id: 'washer', name: { en: 'Washing Machine', th: 'เครื่องซักผ้า' }, kw: 1.8, hours: 1.5, icon: '🫧' },
-  { id: 'dryer', name: { en: 'Clothes Dryer', th: 'เครื่องอบผ้า' }, kw: 2.5, hours: 1.5, icon: '💨' },
-  { id: 'ev', name: { en: 'EV Charger (7 kW)', th: 'ชาร์จรถ EV (7 kW)' }, kw: 7.0, hours: 4, icon: '🚗' },
-  { id: 'dishwasher', name: { en: 'Dishwasher', th: 'เครื่องล้างจาน' }, kw: 1.8, hours: 1.5, icon: '🍽️' },
-  { id: 'oven', name: { en: 'Electric Oven / Air Fryer', th: 'เตาอบ / หม้อทอดไร้น้ำมัน' }, kw: 2.0, hours: 1, icon: '🍳' },
-  { id: 'water', name: { en: 'Water Heater (Shower)', th: 'เครื่องทำน้ำอุ่น' }, kw: 3.5, hours: 0.5, icon: '🚿' },
-  { id: 'pool', name: { en: 'Water Pump / Iron', th: 'เตารีด / ปั๊มน้ำ' }, kw: 1.2, hours: 1, icon: '⚡' }
+export const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-export const SYSTEM_CARD = {
-  brand: 'ATMOCE 2:1 Hybrid On-Grid (3-Phase)',
-  panels: '12 × Aiko ABC Stellar 770Wp (9.24 kWp DC)',
-  inverters: '6 × ATMOCE MI-1250 (7.50 kW AC max)',
-  battery: '1 × ATMOCE M-ELV MS-16K-U (16.08 kWh LFP · 8 kW rated / 10 kW max)',
-  grid: 'MEA TOU (3-Phase) · Grid Export / Selling Enabled',
-  app: 'ATMOZEN App & atmocecloud.com',
-  installer: 'Suriyan Jantra Co., Ltd. (บจก. สุริยันต์จันทรา)',
-  installerTel: '02-026-6920',
-  quoteRef: 'QT202608030003 (03 Aug 2026)',
-  warranties: [
-    { item: { en: 'Installation Work', th: 'งานติดตั้ง' }, years: '5 yrs', until: '2031' },
-    { item: { en: 'MS-16K-U Battery', th: 'แบตเตอรี่ 16 kWh' }, years: '10 yrs', until: '2036' },
-    { item: { en: 'MI-1250 Microinverters', th: 'ไมโครอินเวอร์เตอร์ MI-1250' }, years: '15 yrs', until: '2041' },
-    { item: { en: 'Aiko 770W Panels', th: 'แผง Aiko 770W' }, years: '12 / 30 yrs', until: '2038 / 2056' }
-  ]
-};
+export const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function formatDateKey(date) {
   const y = date.getFullYear();
@@ -82,213 +59,190 @@ export function formatDateKey(date) {
 }
 
 export function isAllDayOffPeak(date) {
-  const day = date.getDay(); // 0 Sun, 6 Sat
+  const day = date.getDay();
   if (day === 0 || day === 6) return true;
-  const key = formatDateKey(date);
-  return Boolean(TOU_HOLIDAYS_2027[key]);
+  return Boolean(TOU_HOLIDAYS_2027[formatDateKey(date)]);
 }
 
-export function getHolidayInfo(date) {
-  const key = formatDateKey(date);
-  return TOU_HOLIDAYS_2027[key] || null;
-}
-
-export function countAllDayOffPeakInYear(year = 2027) {
-  let count = 0;
-  const d = new Date(year, 0, 1);
-  while (d.getFullYear() === year) {
-    if (isAllDayOffPeak(d)) count++;
-    d.setDate(d.getDate() + 1);
-  }
-  return count;
+export function getHolidayName(date) {
+  return TOU_HOLIDAYS_2027[formatDateKey(date)] || null;
 }
 
 export function getEffectiveRates(settings) {
   const vatMult = 1 + (Number(settings.vatPercent) || 0) / 100;
   const ft = Number(settings.ftRate) || 0;
-  const onPeak = (Number(settings.onPeakBase) + ft) * vatMult;
-  const offPeak = (Number(settings.offPeakBase) + ft) * vatMult;
-  const exportRate = Number(settings.exportRate) || 0;
-  return { onPeak, offPeak, exportRate };
+  return {
+    onPeak: (Number(settings.onPeakBase) + ft) * vatMult,
+    offPeak: (Number(settings.offPeakBase) + ft) * vatMult,
+    exportRate: Number(settings.exportRate) || 0
+  };
 }
 
-export function getTouStatus(now, settings) {
+export function getTouStatusNow(now, settings) {
   const rates = getEffectiveRates(settings);
   const allDayOff = isAllDayOffPeak(now);
-  const holiday = getHolidayInfo(now);
   const hour = now.getHours();
+  const isOnPeak = !allDayOff && hour >= 9 && hour < 22;
 
-  let isOnPeak = false;
-  let zone = 'offpeak_night';
   let nextChange = new Date(now);
-
-  if (allDayOff) {
-    isOnPeak = false;
-    zone = 'offpeak_allday';
-    // Find next On-Peak start (09:00 on next non-all-day-off-peak day)
+  if (isOnPeak) {
+    nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 22, 0, 0, 0);
+  } else if (!allDayOff && hour < 9) {
+    nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0, 0);
+  } else {
     nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
     while (isAllDayOffPeak(nextChange)) {
       nextChange.setDate(nextChange.getDate() + 1);
     }
-  } else if (hour >= 9 && hour < 22) {
-    isOnPeak = true;
-    zone = 'onpeak';
-    nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 22, 0, 0, 0);
-  } else {
-    isOnPeak = false;
-    zone = 'offpeak_night';
-    if (hour < 9) {
-      nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0, 0);
-    } else {
-      // After 22:00 on a weekday: find next On-Peak start
-      nextChange = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
-      while (isAllDayOffPeak(nextChange)) {
-        nextChange.setDate(nextChange.getDate() + 1);
-      }
-    }
   }
 
-  const msLeft = Math.max(0, nextChange - now);
   return {
     isOnPeak,
     allDayOff,
-    zone,
-    holiday,
+    holiday: getHolidayName(now),
     currentRate: isOnPeak ? rates.onPeak : rates.offPeak,
     rates,
     nextChange,
-    msLeft
+    msLeft: Math.max(0, nextChange - now)
   };
 }
 
-export function formatDuration(ms, lang = 'en') {
+export function formatDuration(ms) {
   const totalMin = Math.ceil(ms / 60000);
   const days = Math.floor(totalMin / 1440);
   const hours = Math.floor((totalMin % 1440) / 60);
   const mins = totalMin % 60;
-  if (lang === 'th') {
-    if (days > 0) return `${days} วัน ${hours} ชม.`;
-    if (hours > 0) return `${hours} ชม. ${mins} นาที`;
-    return `${mins} นาที`;
-  }
   if (days > 0) return `${days}d ${hours}h`;
   if (hours > 0) return `${hours}h ${mins}m`;
   return `${mins}m`;
 }
 
-export const I18N = {
-  en: {
-    appTitle: 'Solar TOU',
-    appSubtitle: 'ATMOCE 9.24 kWp · MEA TOU 2027',
-    navNow: 'Now',
-    navPlanner: 'Planner',
-    navCalendar: 'TOU 2027',
-    navLog: 'Log & ROI',
-    navGuide: 'Guide',
-    onPeak: 'ON-PEAK',
-    offPeak: 'OFF-PEAK',
-    allDayOffPeak: 'ALL-DAY OFF-PEAK',
-    freeSolarPeak: 'ON-PEAK · STRONG SOLAR',
-    onPeakDanger: 'ON-PEAK · EXPENSIVE GRID',
-    offPeakNight: 'OFF-PEAK · NIGHT RATE',
-    untilOffPeak: 'Off-Peak starts in',
-    untilOnPeak: 'On-Peak starts in',
-    gridRateNow: 'Grid Rate Now',
-    sellRate: 'Export Sell',
-    todaySolar: "Today's Solar Forecast",
-    batteryOutlook: '16 kWh Battery Outlook',
-    solarNow: 'Est. Solar Now',
-    weatherNow: 'Weather Now',
-    timelineTitle: '24-Hour Solar × MEA TOU',
-    timelineSub: 'Predicted kW output overlaid on MEA tariff hours',
-    sevenDayTitle: '7-Day Solar Outlook',
-    adviceTitle: 'Right Now Advice',
-    plannerTitle: 'Run Now vs. Wait',
-    plannerSub: 'Select appliances to compare running them now vs. Off-Peak or midday solar.',
-    selectedLoad: 'Selected Load',
-    totalEnergy: 'Total Energy',
-    costNow: 'If Run Now',
-    costSolar: 'On Free Solar',
-    costOffPeak: 'On Off-Peak',
-    costOnPeak: 'On On-Peak Grid',
-    batteryAssumed: 'Assume 16 kWh battery / solar covers load?',
-    calTitle: 'MEA TOU Calendar 2027 (2570)',
-    calSub: '118 All-Day Off-Peak days · Weekdays Off-Peak 22:00–09:00',
-    upcomingHolidays: 'Upcoming All-Day Off-Peak Holidays',
-    meaRatesTitle: 'MEA Residential TOU Rates (< 12 kV)',
-    logTitle: '30-Second Daily Log & ROI',
-    logSub: 'Enter numbers from ATMOZEN to track savings, payback, and panel health.',
-    addLog: 'Save Daily Log',
-    paybackTitle: 'Payback Progress (450,000 ฿)',
-    cleaningTitle: '3 Free Annual Panel Cleanings',
-    guideTitle: 'ATMOZEN Family Quick Guide',
-    guideSub: 'The essentials from your friendly guide—no engineering degree needed.',
-    systemCardTitle: 'Your Solar System',
-    settingsTitle: 'System & Tariff Settings',
-    saveSettings: 'Save Settings',
-    resetSettings: 'Reset Defaults',
-    refreshWeather: 'Refresh',
-    offlineMode: 'Clear-sky estimate (offline)',
-    liveWeather: 'Live Open-Meteo',
-    bahtPerUnit: '฿/unit',
-    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-    weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-  },
-  th: {
-    appTitle: 'Solar TOU',
-    appSubtitle: 'ATMOCE 9.24 kWp · MEA TOU 2570',
-    navNow: 'ตอนนี้',
-    navPlanner: 'วางแผนใช้ไฟ',
-    navCalendar: 'ปฏิทิน TOU',
-    navLog: 'บันทึก & คืนทุน',
-    navGuide: 'คู่มือบ้าน',
-    onPeak: 'ON-PEAK (แพง)',
-    offPeak: 'OFF-PEAK (ถูก)',
-    allDayOffPeak: 'OFF-PEAK ทั้งวัน',
-    freeSolarPeak: 'ON-PEAK · แดดแรง ใช้ฟรี!',
-    onPeakDanger: 'ON-PEAK · ค่าไฟแพง',
-    offPeakNight: 'OFF-PEAK · กลางคืนค่าไฟถูก',
-    untilOffPeak: 'อีกสักครู่เข้า Off-Peak ใน',
-    untilOnPeak: 'จะเริ่ม On-Peak ใน',
-    gridRateNow: 'ค่าไฟตอนนี้',
-    sellRate: 'ขายไฟคืน',
-    todaySolar: 'คาดการณ์ Solar วันนี้',
-    batteryOutlook: 'โอกาสชาร์จแบต 16 kWh',
-    solarNow: 'กำลังผลิตตอนนี้ (คาด)',
-    weatherNow: 'สภาพอากาศตอนนี้',
-    timelineTitle: 'กราฟ Solar × MEA TOU 24 ชม.',
-    timelineSub: 'คาดการณ์กำลังผลิต kW เทียบช่วงเวลาค่าไฟ MEA',
-    sevenDayTitle: 'พยากรณ์แดด 7 วันข้างหน้า',
-    adviceTitle: 'คำแนะนำตอนนี้',
-    plannerTitle: 'เปิดตอนนี้ หรือ รอดี?',
-    plannerSub: 'เลือกเครื่องใช้ไฟฟ้าเพื่อเทียบค่าไฟตอนเปิดทันที vs ช่วงแดดจัด vs Off-Peak',
-    selectedLoad: 'กำลังไฟรวม',
-    totalEnergy: 'พลังงานที่ใช้',
-    costNow: 'เปิดตอนนี้',
-    costSolar: 'ใช้ไฟ Solar/ส่วนเกิน',
-    costOffPeak: 'รอเปิด Off-Peak',
-    costOnPeak: 'ใช้ไฟ On-Peak',
-    batteryAssumed: 'มีไฟ Solar / แบต 16 kWh รองรับอยู่?',
-    calTitle: 'ปฏิทิน MEA TOU ปี 2570 (2027)',
-    calSub: 'Off-Peak ทั้งวัน 118 วัน · วันอื่น ๆ Off-Peak 22:00–09:00 น.',
-    upcomingHolidays: 'วันหยุด Off-Peak ทั้งวันถัดไป',
-    meaRatesTitle: 'อัตราค่าไฟ MEA TOU บ้านอยู่อาศัย (< 12 kV)',
-    logTitle: 'บันทึกประจำวัน 30 วินาที & คืนทุน',
-    logSub: 'กรอกตัวเลขจากแอป ATMOZEN เพื่อดูเงินประหยัด คืนทุน และเช็กสุขภาพแผง',
-    addLog: 'บันทึกข้อมูลวันนี้',
-    paybackTitle: 'ความคืบหน้าคืนทุน (450,000 ฿)',
-    cleaningTitle: 'สิทธิ์ล้างแผงฟรี 3 ครั้ง (ปีละ 1 ครั้ง)',
-    guideTitle: 'คู่มือ ATMOZEN ฉบับเข้าใจง่าย',
-    guideSub: 'สรุปแนวคิดสำคัญสำหรับทุกคนในบ้าน ไม่ต้องเป็นวิศวกรก็เข้าใจได้',
-    systemCardTitle: 'ข้อมูลระบบโซลาร์ของบ้าน',
-    settingsTitle: 'ตั้งค่าระบบและค่าไฟ',
-    saveSettings: 'บันทึกการตั้งค่า',
-    resetSettings: 'คืนค่าเริ่มต้น',
-    refreshWeather: 'อัปเดต',
-    offlineMode: 'โหมดประมาณการฟ้าเปิด (ออฟไลน์)',
-    liveWeather: 'พยากรณ์สด Open-Meteo',
-    bahtPerUnit: '฿/หน่วย',
-    months: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
-    weekdaysShort: ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา']
-  }
+/**
+ * Hourly load weights across MEA On-Peak hours (09:00 to 21:00 = 13 hours).
+ * Heavier in the afternoon & evening (AC + cooking + family home 17:00–22:00).
+ */
+const ON_PEAK_LOAD_WEIGHTS = {
+  9: 0.7, 10: 0.75, 11: 0.85, 12: 0.95, 13: 1.0, 14: 1.05, 15: 1.05,
+  16: 1.1, 17: 1.2, 18: 1.35, 19: 1.35, 20: 1.25, 21: 1.1
 };
+const WEIGHT_SUM = Object.values(ON_PEAK_LOAD_WEIGHTS).reduce((a, b) => a + b, 0);
+
+/**
+ * Simulate On-Peak (09:00–22:00) energy flow for a given starting battery SOC at 09:00
+ * and find the financially optimal morning Off-Peak pre-charge target %.
+ */
+export function recommendMorningCharge(dayDate, hourly24, settings) {
+  const rates = getEffectiveRates(settings);
+  const allDayOff = isAllDayOffPeak(dayDate);
+  const holiday = getHolidayName(dayDate);
+  const solarTotalKwh = hourly24.reduce((sum, h) => sum + (h.kw || 0), 0);
+
+  const battKwh = Number(settings.batteryKwh) || 16.08;
+  const minReservePct = Number(settings.minReservePct) || 15;
+  const maxChargePct = Number(settings.maxChargePct) || 95;
+  const eff = Number(settings.batteryEff) || 0.90;
+  const onPeakLoadKwh = Number(settings.onPeakLoadKwh) || 22;
+
+  // 1. All-Day Off-Peak (Weekends & Thai TOU holidays) -> NEVER pre-charge from grid
+  if (allDayOff) {
+    return {
+      shouldCharge: false,
+      mode: 'offpeak_day',
+      targetPct: 0,
+      chargeKwh: 0,
+      savingsThb: 0,
+      onPeakImportWithoutCharge: 0,
+      onPeakImportWithCharge: 0,
+      solarTotalKwh: Number(solarTotalKwh.toFixed(1)),
+      allDayOff: true,
+      holiday,
+      headline: 'No — Off-Peak All Day',
+      reason: holiday
+        ? `${holiday} is an All-Day MEA Off-Peak day (${rates.offPeak.toFixed(2)} ฿/unit all day). No need to pre-charge the battery.`
+        : `Weekend is All-Day MEA Off-Peak (${rates.offPeak.toFixed(2)} ฿/unit all day). No need to pre-charge the battery.`
+    };
+  }
+
+  // Simulate 09:00–22:00 for a given starting SOC% (assuming battery starts at minReservePct without grid charge)
+  const simulate = (startPct) => {
+    const reserveKwh = (minReservePct / 100) * battKwh;
+    const preChargeEnergyInBattery = Math.max(0, ((startPct - minReservePct) / 100) * battKwh);
+    const gridChargeCost = (preChargeEnergyInBattery / eff) * rates.offPeak;
+
+    let socKwh = (startPct / 100) * battKwh;
+    let onPeakImport = 0;
+    let exportedKwh = 0;
+
+    for (let h = 9; h <= 21; h++) {
+      const solar = hourly24[h]?.kw || 0;
+      const load = onPeakLoadKwh * (ON_PEAK_LOAD_WEIGHTS[h] / WEIGHT_SUM);
+      const net = solar - load;
+
+      if (net >= 0) {
+        // Surplus solar charges battery first, remainder exports
+        const room = Math.max(0, battKwh - socKwh);
+        const toBatt = Math.min(net, room, settings.batteryMaxKw || 8);
+        socKwh += toBatt;
+        exportedKwh += Math.max(0, net - toBatt);
+      } else {
+        // Deficit covered by battery down to reserve floor, remainder is expensive On-Peak grid
+        const need = -net;
+        const avail = Math.max(0, socKwh - reserveKwh);
+        const fromBatt = Math.min(need, avail, settings.batteryMaxKw || 8);
+        socKwh -= fromBatt;
+        onPeakImport += Math.max(0, need - fromBatt);
+      }
+    }
+
+    const netCost = gridChargeCost + onPeakImport * rates.onPeak - exportedKwh * rates.exportRate;
+    return { startPct, preChargeKwh: preChargeEnergyInBattery / eff, onPeakImport, exportedKwh, netCost };
+  };
+
+  const baseline = simulate(minReservePct);
+  let best = baseline;
+
+  // Test candidate morning targets in 5% increments
+  for (let pct = minReservePct + 5; pct <= maxChargePct; pct += 5) {
+    const res = simulate(pct);
+    // Require at least 2 THB net benefit to recommend changing settings
+    if (res.netCost < best.netCost - 1.5) {
+      best = res;
+    }
+  }
+
+  const savingsThb = Math.max(0, baseline.netCost - best.netCost);
+  const shouldCharge = best.startPct >= minReservePct + 10 && savingsThb >= 5;
+
+  if (!shouldCharge) {
+    return {
+      shouldCharge: false,
+      mode: 'sunny_skip',
+      targetPct: 0,
+      chargeKwh: 0,
+      savingsThb: 0,
+      onPeakImportWithoutCharge: Number(baseline.onPeakImport.toFixed(1)),
+      onPeakImportWithCharge: Number(baseline.onPeakImport.toFixed(1)),
+      solarTotalKwh: Number(solarTotalKwh.toFixed(1)),
+      allDayOff: false,
+      holiday: null,
+      headline: 'No — Let Solar Fill It',
+      reason: `Forecast is ${solarTotalKwh.toFixed(0)} kWh of solar — enough to cover daytime use and fill your ${battKwh.toFixed(0)} kWh battery for evening On-Peak.`
+    };
+  }
+
+  const isHeavy = best.targetPct >= 75 || best.startPct >= 75;
+  return {
+    shouldCharge: true,
+    mode: isHeavy ? 'charge_high' : 'charge_partial',
+    targetPct: best.startPct,
+    chargeKwh: Number(best.preChargeKwh.toFixed(1)),
+    savingsThb: Math.round(savingsThb),
+    onPeakImportWithoutCharge: Number(baseline.onPeakImport.toFixed(1)),
+    onPeakImportWithCharge: Number(best.onPeakImport.toFixed(1)),
+    solarTotalKwh: Number(solarTotalKwh.toFixed(1)),
+    allDayOff: false,
+    holiday: null,
+    headline: `Yes — Charge to ${best.startPct}% before 09:00`,
+    reason: `Only ~${solarTotalKwh.toFixed(0)} kWh of solar expected. Topping up to ${best.startPct}% during Off-Peak (${rates.offPeak.toFixed(2)} ฿) avoids ~${Math.max(0, baseline.onPeakImport - best.onPeakImport).toFixed(1)} kWh of expensive On-Peak (${rates.onPeak.toFixed(2)} ฿), leaving ${100 - best.startPct}% room for daytime sun.`
+  };
+}

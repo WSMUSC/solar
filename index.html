@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Solar TOU" />
-  <title>Solar TOU · ATMOCE × MEA 2027</title>
+  <title>Solar TOU · Morning Charge Advisor</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -19,70 +19,46 @@
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">☀️</div>
         <div>
-          <div class="brand-title" id="brandTitle">Solar TOU</div>
-          <div class="brand-sub" id="brandSub">ATMOCE 9.24 kWp · MEA TOU 2027</div>
+          <div class="brand-title">Solar TOU</div>
+          <div class="brand-sub" id="liveTouLine">Loading MEA TOU...</div>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="icon-btn" id="langBtn" type="button" title="Switch language">EN / TH</button>
+        <button class="icon-btn" id="calBtn" type="button" title="2027 TOU Calendar">📅 2027</button>
         <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme">🌗</button>
         <button class="icon-btn" id="settingsBtn" type="button" title="Settings">⚙️</button>
       </div>
     </header>
 
-    <main>
-      <!-- TAB 1: NOW -->
-      <section class="tab-panel active" id="tab-now"></section>
-
-      <!-- TAB 2: PLANNER -->
-      <section class="tab-panel" id="tab-planner"></section>
-
-      <!-- TAB 3: TOU 2027 CALENDAR -->
-      <section class="tab-panel" id="tab-calendar"></section>
-
-      <!-- TAB 4: LOG & ROI -->
-      <section class="tab-panel" id="tab-log"></section>
-
-      <!-- TAB 5: GUIDE & SYSTEM -->
-      <section class="tab-panel" id="tab-guide"></section>
-    </main>
+    <main class="main-content" id="mainContent"></main>
   </div>
 
-  <!-- Bottom Tab Navigation -->
-  <nav class="bottom-nav" aria-label="Primary navigation">
-    <div class="bottom-nav-inner">
-      <button class="nav-btn active" data-tab="now" type="button">
-        <span class="nav-icon">⚡</span>
-        <span data-i18n="navNow">Now</span>
-      </button>
-      <button class="nav-btn" data-tab="planner" type="button">
-        <span class="nav-icon">🔌</span>
-        <span data-i18n="navPlanner">Planner</span>
-      </button>
-      <button class="nav-btn" data-tab="calendar" type="button">
-        <span class="nav-icon">📅</span>
-        <span data-i18n="navCalendar">TOU 2027</span>
-      </button>
-      <button class="nav-btn" data-tab="log" type="button">
-        <span class="nav-icon">📊</span>
-        <span data-i18n="navLog">Log &amp; ROI</span>
-      </button>
-      <button class="nav-btn" data-tab="guide" type="button">
-        <span class="nav-icon">📘</span>
-        <span data-i18n="navGuide">Guide</span>
-      </button>
+  <!-- 2027 MEA TOU Calendar Modal -->
+  <div class="modal-backdrop" id="calModal" role="dialog" aria-modal="true" aria-labelledby="calHeading">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="calHeading">MEA TOU 2027 Calendar</h2>
+          <div class="card-sub">118 All-Day Off-Peak days (purple) · Weekdays Off-Peak 22:00–09:00</div>
+        </div>
+        <button class="icon-btn" id="closeCalBtn" type="button">✕</button>
+      </div>
+      <div id="calBody"></div>
     </div>
-  </nav>
+  </div>
 
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
     <div class="modal-sheet">
       <div class="card-header">
-        <h2 class="card-title" id="settingsHeading">System &amp; Tariff Settings</h2>
+        <div>
+          <h2 class="card-title" id="settingsHeading">System &amp; MEA Settings</h2>
+          <div class="card-sub">ATMOCE 9.24 kWp · 16.08 kWh Battery · Bang Phlat</div>
+        </div>
         <button class="icon-btn" id="closeSettingsBtn" type="button">✕</button>
       </div>
       <form id="settingsForm">
-        <div class="form-grid" style="margin-bottom: 12px;">
+        <div class="form-grid">
           <div class="field">
             <label for="setLocation">Location</label>
             <input id="setLocation" type="text" />
@@ -95,7 +71,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="setPanelKwp">Solar Panels (kWp DC)</label>
+            <label for="setPanelKwp">Panels (kWp DC)</label>
             <input id="setPanelKwp" type="number" step="0.01" />
           </div>
           <div class="field">
@@ -103,33 +79,33 @@
             <input id="setInverterKw" type="number" step="0.1" />
           </div>
           <div class="field">
-            <label for="setBatteryKwh">Battery Capacity (kWh)</label>
+            <label for="setBatteryKwh">Battery (kWh)</label>
             <input id="setBatteryKwh" type="number" step="0.01" />
           </div>
           <div class="field">
-            <label for="setSystemCost">System Cost (฿)</label>
-            <input id="setSystemCost" type="number" step="1000" />
+            <label for="setMinReserve">Min Reserve (%)</label>
+            <input id="setMinReserve" type="number" step="5" min="5" max="50" />
           </div>
           <div class="field">
-            <label for="setOnPeakBase">MEA On-Peak Base (฿)</label>
+            <label for="setOnPeakBase">On-Peak Base (฿)</label>
             <input id="setOnPeakBase" type="number" step="0.0001" />
           </div>
           <div class="field">
-            <label for="setOffPeakBase">MEA Off-Peak Base (฿)</label>
+            <label for="setOffPeakBase">Off-Peak Base (฿)</label>
             <input id="setOffPeakBase" type="number" step="0.0001" />
           </div>
           <div class="field">
-            <label for="setFtRate">Ft Rate (฿/unit)</label>
+            <label for="setFtRate">Ft Rate (฿)</label>
             <input id="setFtRate" type="number" step="0.0001" />
           </div>
           <div class="field">
-            <label for="setExportRate">Export Sell Rate (฿/unit)</label>
+            <label for="setExportRate">Export Sell (฿)</label>
             <input id="setExportRate" type="number" step="0.01" />
           </div>
         </div>
-        <div style="display:flex; gap:10px; margin-top: 14px;">
-          <button class="btn btn-secondary" id="resetSettingsBtn" type="button" style="flex:1;">Reset Defaults</button>
-          <button class="btn btn-primary" type="submit" style="flex:1.4;">Save Settings</button>
+        <div style="display:flex; gap:10px; margin-top: 16px;">
+          <button class="btn btn-secondary" id="resetSettingsBtn" type="button" style="flex:1;">Reset</button>
+          <button class="btn btn-primary" type="submit" style="flex:1.5;">Save</button>
         </div>
       </form>
     </div>
