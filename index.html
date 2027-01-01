@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Solar TOU" />
+  <title>Solar TOU · ATMOCE × MEA 2027</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">☀️</div>
+        <div>
+          <div class="brand-title" id="brandTitle">Solar TOU</div>
+          <div class="brand-sub" id="brandSub">ATMOCE 9.24 kWp · MEA TOU 2027</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="langBtn" type="button" title="Switch language">EN / TH</button>
+        <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme">🌗</button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: NOW -->
+      <section class="tab-panel active" id="tab-now"></section>
+
+      <!-- TAB 2: PLANNER -->
+      <section class="tab-panel" id="tab-planner"></section>
+
+      <!-- TAB 3: TOU 2027 CALENDAR -->
+      <section class="tab-panel" id="tab-calendar"></section>
+
+      <!-- TAB 4: LOG & ROI -->
+      <section class="tab-panel" id="tab-log"></section>
+
+      <!-- TAB 5: GUIDE & SYSTEM -->
+      <section class="tab-panel" id="tab-guide"></section>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="now" type="button">
+        <span class="nav-icon">⚡</span>
+        <span data-i18n="navNow">Now</span>
+      </button>
+      <button class="nav-btn" data-tab="planner" type="button">
+        <span class="nav-icon">🔌</span>
+        <span data-i18n="navPlanner">Planner</span>
+      </button>
+      <button class="nav-btn" data-tab="calendar" type="button">
+        <span class="nav-icon">📅</span>
+        <span data-i18n="navCalendar">TOU 2027</span>
+      </button>
+      <button class="nav-btn" data-tab="log" type="button">
+        <span class="nav-icon">📊</span>
+        <span data-i18n="navLog">Log &amp; ROI</span>
+      </button>
+      <button class="nav-btn" data-tab="guide" type="button">
+        <span class="nav-icon">📘</span>
+        <span data-i18n="navGuide">Guide</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="modal-sheet">
+      <div class="card-header">
+        <h2 class="card-title" id="settingsHeading">System &amp; Tariff Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+      <form id="settingsForm">
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="field">
+            <label for="setLocation">Location</label>
+            <input id="setLocation" type="text" />
+          </div>
+          <div class="field">
+            <label for="setLatLon">Lat, Lon</label>
+            <div style="display:flex; gap:6px;">
+              <input id="setLatLon" type="text" />
+              <button class="icon-btn" id="gpsBtn" type="button" title="Use GPS">📍</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="setPanelKwp">Solar Panels (kWp DC)</label>
+            <input id="setPanelKwp" type="number" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="setInverterKw">Inverter Cap (kW AC)</label>
+            <input id="setInverterKw" type="number" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="setBatteryKwh">Battery Capacity (kWh)</label>
+            <input id="setBatteryKwh" type="number" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="setSystemCost">System Cost (฿)</label>
+            <input id="setSystemCost" type="number" step="1000" />
+          </div>
+          <div class="field">
+            <label for="setOnPeakBase">MEA On-Peak Base (฿)</label>
+            <input id="setOnPeakBase" type="number" step="0.0001" />
+          </div>
+          <div class="field">
+            <label for="setOffPeakBase">MEA Off-Peak Base (฿)</label>
+            <input id="setOffPeakBase" type="number" step="0.0001" />
+          </div>
+          <div class="field">
+            <label for="setFtRate">Ft Rate (฿/unit)</label>
+            <input id="setFtRate" type="number" step="0.0001" />
+          </div>
+          <div class="field">
+            <label for="setExportRate">Export Sell Rate (฿/unit)</label>
+            <input id="setExportRate" type="number" step="0.01" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top: 14px;">
+          <button class="btn btn-secondary" id="resetSettingsBtn" type="button" style="flex:1;">Reset Defaults</button>
+          <button class="btn btn-primary" type="submit" style="flex:1.4;">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
